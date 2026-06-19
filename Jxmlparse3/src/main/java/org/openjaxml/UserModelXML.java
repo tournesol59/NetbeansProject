@@ -1,0 +1,96 @@
+package org.openjaxml;
+
+import java.util.List;
+import java.util.ArrayList;
+
+import java.io.File;
+import org.w3c.dom.Document;
+// les ressources suivantes sont automatiquement intégrées dans le jdk
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.DocumentBuilder;
+import java.io.IOException;
+import org.xml.sax.SAXException;
+import javax.xml.parsers.ParserConfigurationException;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+import org.w3c.dom.Node;
+import org.w3c.dom.NamedNodeMap;
+
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
+public class UserModelXML {
+
+    public List<String> findUserByName(String lastName) {
+		List<String> listUsers = new ArrayList<>();
+		// simple test
+		//listUsers.add("Prevost");
+	
+		/*
+		* Step 1: creation d'une fabrique qui donne l'instance d'un builder pour le document
+		*/
+		final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		try {
+			final DocumentBuilder builder = factory.newDocumentBuilder();
+		
+		/*
+		* Step 2: creation du parser qui renvoie un objet Document
+		*/
+		//	final String directory = "D:\\Frederic\\eclipse-workspace\\xmlparse\\src\\main\\resources\\org\\jaxml\\parse";
+		//	final String xmlFile = directory + "\\" + "repertoire.xml";
+			final String xmlFile = "repertoire.xml";
+			ClassLoader classLoader = getClass().getClassLoader();
+			URL resource = classLoader.getResource(xmlFile);
+	
+		//	if (resource == null) {
+		//		throw new IllegalArgumentException("file not found! "+ xmlFile);
+		//	} else {
+		//		Document document = builder.parse(new File(resource.toURI()));
+		//	}
+                        Document document = builder.parse(new File(resource.toURI()));
+		/*
+		* step 3: afficher la version, l'encodage et s'il s'agit d'un document standalone
+		*/
+			System.out.println(document.getXmlVersion());
+			System.out.println(document.getXmlEncoding());
+			System.out.println(document.getXmlStandalone());
+			
+		/*
+		* step 4: recuperation de l element racine, mais a partir d ici on prefere prendre getElementByTagName
+		*/
+			NodeList nodeList = document.getElementsByTagName("utilisateur");
+			Node first = nodeList.item(0);
+			System.out.println("node list length: "+nodeList.getLength());
+			
+		/*
+		* step 5: parcours de la liste
+		*/
+		//Node first = document.getElementsByTagName("utilisateur").item(0);
+			NamedNodeMap attrList = first.getAttributes();
+		
+			//Node first = document.getElementsByTagName("utilisteur").item(0);
+			nodeList = first.getChildNodes();
+			int n = nodeList.getLength();
+			Node current;
+			for (int i=0; i<n; i++) {
+				current = nodeList.item(i);
+				System.out.println("attribut i="+i+" "+current.getTextContent());
+			}
+			
+		} catch (final ParserConfigurationException e) {
+			e.printStackTrace();
+		} catch (final SAXException e) {
+			e.printStackTrace();
+		} catch (final IOException e) {
+			e.printStackTrace();
+		} catch (final URISyntaxException e) {
+			e.printStackTrace();
+		}
+
+		return listUsers;
+	}
+
+}
+
