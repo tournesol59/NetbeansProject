@@ -41,15 +41,18 @@ public class UserModelXML {
 		//	final String directory = "D:\\Frederic\\eclipse-workspace\\xmlparse\\src\\main\\resources\\org\\jaxml\\parse";
 		//	final String xmlFile = directory + "\\" + "repertoire.xml";
 			final String xmlFile = "repertoire.xml";
-			ClassLoader classLoader = getClass().getClassLoader();
-			URL resource = classLoader.getResource(xmlFile);
-	
+			//ClassLoader classLoader = this.getClass().getClassLoader();
+			//URL resource = classLoader.getResource(xmlFile);
+			URL resource = this.getClass().getResource(xmlFile); // fred: important, this is a fix
+                        System.out.println(resource.toURI().toString());
 		//	if (resource == null) {
 		//		throw new IllegalArgumentException("file not found! "+ xmlFile);
 		//	} else {
 		//		Document document = builder.parse(new File(resource.toURI()));
 		//	}
                         Document document = builder.parse(new File(resource.toURI()));
+                      //  Document document = builder.parse(new File("C:\\Users\\frede\\OneDrive\\Documents\\NetBeansProjects\\Jxmlparse3\\src\\main\\resources\\org\\openjaxml\\repertoire.xml"));
+                        document.getDocumentElement().normalize();
 		/*
 		* step 3: afficher la version, l'encodage et s'il s'agit d'un document standalone
 		*/
@@ -60,35 +63,48 @@ public class UserModelXML {
 		/*
 		* step 4: recuperation de l element racine, mais a partir d ici on prefere prendre getElementByTagName
 		*/
+                        final Element racine = document.getDocumentElement();
+                        System.out.println("racine: "+racine.getNodeName());
 			NodeList nodeList = document.getElementsByTagName("utilisateur");
 			Node first = nodeList.item(0);
+                        int nu = nodeList.getLength();  // nombre d utilisateurs
 			System.out.println("node list length: "+nodeList.getLength());
-			
-		/*
-		* step 5: parcours de la liste
-		*/
-		//Node first = document.getElementsByTagName("utilisateur").item(0);
-			NamedNodeMap attrList = first.getAttributes();
-		
-			//Node first = document.getElementsByTagName("utilisteur").item(0);
-			nodeList = first.getChildNodes();
-			int n = nodeList.getLength();
-			Node current;
-			for (int i=0; i<n; i++) {
-				current = nodeList.item(i);
-				System.out.println("attribut i="+i+" "+current.getTextContent());
-			}
-			
-		} catch (final ParserConfigurationException e) {
-			e.printStackTrace();
-		} catch (final SAXException e) {
-			e.printStackTrace();
-		} catch (final IOException e) {
-			e.printStackTrace();
-		} catch (final URISyntaxException e) {
-			e.printStackTrace();
-		}
 
+                        first = document.getElementsByTagName("utilisateur").item(0);
+			NamedNodeMap attrList = first.getAttributes();
+ 		/*
+		* step 5: parcours de la liste
+		*/             
+                    Element personne;
+			//Node first = document.getElementsByTagName("utilisteur").item(0);
+                    for (int j=0; j < nu; j++) {
+                        personne = (Element) document.getElementsByTagName("utilisateur").item(j); 
+                        if (personne.getNodeType() == Node.ELEMENT_NODE) {
+                            nodeList = personne.getChildNodes();
+                            int n = nodeList.getLength();
+                            System.out.println("node items list length: "+n);
+                           // Node current;
+                            final Element nom = (Element) personne.getElementsByTagName("nom").item(0);
+                            final Element prenom = (Element) personne.getElementsByTagName("prenom").item(0);
+                            final Element fonction = (Element) personne.getElementsByTagName("fonction").item(0);
+                            User currentUser = new User(nom.getTextContent(), prenom.getTextContent(), fonction.getTextContent());
+                            System.out.println("utilisateur j="+j+", (sexe:"+personne.getAttribute("sexe")+"), nom:"+nom.getTextContent()
+                                    +", prenom:"+prenom.getTextContent()
+                                    +", fonction:"+fonction.getTextContent());
+                        }
+                    }
+                
+		} catch (final ParserConfigurationException e) {
+                    e.printStackTrace();
+		} catch (final SAXException e) {
+                    e.printStackTrace();
+		} catch (final IOException e) {
+                    e.printStackTrace();
+		} catch (final URISyntaxException e) {
+                    e.printStackTrace();
+		} catch (IllegalArgumentException e) {
+                    e.printStackTrace();
+                }
 		return listUsers;
 	}
 

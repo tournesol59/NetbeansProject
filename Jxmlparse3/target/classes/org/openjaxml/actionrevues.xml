@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<actionrevues>
+   <taskreview>
+       <tasktitle>Design of the Conditioning Pack</tasktitle>
+       <tasktype>DAC</tasktype>
+       <reviews>
+	  <review lang="fr">L-3468-DAC-0001,Analyse de reliabilite</review>
+          <review lang="en">L-3468-DAC-0002,Transient robust cases analysis</review>	
+       </reviews>
+   </taskreview>
+</actionrevues>
