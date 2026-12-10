@@ -23,7 +23,18 @@ import java.nio.file.Files;
 
 public class UserModelXML {
 
-    public List<String> findUserByName(String lastName) {
+    public static UserModelXML INSTANCE;
+    
+    private UserModelXML() {}
+    
+    public static UserModelXML getInstance() {
+        if (INSTANCE == null) {
+            INSTANCE = new UserModelXML();
+        }
+        return INSTANCE;
+    }
+    
+    public List<String> findAllUsers() {
 		List<String> listUsers = new ArrayList<>();
 		// simple test
 		//listUsers.add("Prevost");
@@ -91,6 +102,7 @@ public class UserModelXML {
                             System.out.println("utilisateur j="+j+", (sexe:"+personne.getAttribute("sexe")+"), nom:"+nom.getTextContent()
                                     +", prenom:"+prenom.getTextContent()
                                     +", fonction:"+fonction.getTextContent());
+                            listUsers.add(nom.getTextContent());
                         }
                     }
                 
@@ -108,5 +120,17 @@ public class UserModelXML {
 		return listUsers;
 	}
 
+    // now a temporary implementation of the function that search for a particular user, based on the
+    // string property of its name. This shall be used in the RadioButton event selected method
+    public User findUserByName(String lastName) {
+        List<String> listAllUsers = this.findAllUsers();
+        int i=0;
+        for (String name : listAllUsers) {
+            if (name.equals(lastName)) {
+                return new User(name, "firstname", "engineer");
+            }
+        }
+        return null;
+    }
 }
 

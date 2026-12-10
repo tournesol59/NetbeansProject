@@ -8,8 +8,8 @@ package org.openjaxml.ui;
  *
  * @author frede
  */
-        
 import org.openjaxml.App;
+import org.openjaxml.User;
 import org.openjaxml.UserModelXML;
 import org.openjaxml.control.RadioListCell;
 
@@ -66,6 +66,8 @@ public class PrimaryController implements Initializable {
     
     private ObservableList<String> lastnames = FXCollections.observableArrayList();
         
+    private User selectUser;
+    
     public static PrimaryController newIntance() {
         FXMLLoader loader = new FXMLLoader(PrimaryController.class.getResource("primary.fxml"));
                 System.out.println("severe: primary fxml not loaded");
@@ -100,8 +102,10 @@ public class PrimaryController implements Initializable {
     }
     
     public void initialize(URL url, ResourceBundle rb) {
-        usrmodXml = new UserModelXML();
-        lastnames.addAll("Michel", "Lajous", "Fourmeaux");
+        usrmodXml = UserModelXML.getInstance();
+        List<String> allUsers = usrmodXml.findAllUsers();
+        lastnames.addAll(allUsers);
+        //lastnames.addAll("Michel", "Lajous", "Fourmeaux");
         listView.setItems(lastnames);
         listView.setCellFactory(param -> new RadioListCell());
         txtSelect.setText("radio selection");
@@ -123,5 +127,13 @@ public class PrimaryController implements Initializable {
         lblFirst.setText(listUsers.get(0));  // as a first attenmpt
         lblLast.setText(listUsers.get(0));
         */
+        listView.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<String>() {
+            public void changed(ObservableValue<? extends String> ob, String oldValue, String newValue)
+            {
+                int itemId = listView.getSelectionModel().getSelectedIndex();
+                System.out.println("Change List Item "+itemId+ ", oldValue="+oldValue+", newValue="+newValue);
+                txtLast.setText(allUsers.get(itemId));
+            }
+        });
     }
 }
