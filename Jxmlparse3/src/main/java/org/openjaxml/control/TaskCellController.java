@@ -65,7 +65,7 @@ public class TaskCellController implements Initializable {
     public void setTask(Task inTask) {
         this.task = inTask;
         txtTitle.setText(inTask.getTitle());
-        txtCodeType.setText(inTask.getCodetype());
+        txtCodeType.setText(inTask.getCodeType());
         
     }
 }

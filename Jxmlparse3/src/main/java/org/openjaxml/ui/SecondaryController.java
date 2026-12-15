@@ -11,6 +11,8 @@ package org.openjaxml.ui;
 import org.openjaxml.App;
 
 import org.openjaxml.Task;
+import org.openjaxml.dao.TaskDAO;
+import org.openjaxml.TaskDataSource;
 import org.openjaxml.control.TaskConverter;
 import org.openjaxml.control.TaskListCell;
 
@@ -37,18 +39,24 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.beans.value.ObservableStringValue;
 
+import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.io.IOException;
 import org.openjaxml.App;
+import static org.openjaxml.ui.PrimaryController.INSTANCE;
 
 public class SecondaryController implements Initializable {
     
-    //public static SecondaryController INSTANCE;
+    public static SecondaryController INSTANCE;
+    
+    private static TaskDataSource taskDataSource;
     	
     @FXML
     private VBox root;
     
     @FXML
-    private Label lblId;
+    private TextField txtID;
     
     @FXML
     private TextField txtTitle;
@@ -58,6 +66,27 @@ public class SecondaryController implements Initializable {
         
     @FXML
     private Label lblCheckStatus;
+        
+    public static SecondaryController newInstance() {
+        FXMLLoader loader = new FXMLLoader(SecondaryController.class.getResource("secondary.fxml"));
+                System.out.println("severe: secundary fxml not loaded");
+        
+        if (INSTANCE == null) {
+            try {
+                System.out.println("before loading secundary view");
+                loader.load();
+                System.out.println("secundary view loaded");
+                INSTANCE=loader.getController();
+            } catch (IOException e) {
+            }
+        }
+        return INSTANCE;
+    } 
+    
+    @Autowired
+    public static void setTaskDataSource(TaskDataSource taskDataSourceDI) {
+       taskDataSource  = taskDataSourceDI;
+    }
     
     public VBox getRoot() {
 	return root;
@@ -68,12 +97,30 @@ public class SecondaryController implements Initializable {
     
     private ObservableList obsvListTasks = FXCollections.observableArrayList();
     
+    private TaskDAO taskDAO;
+
+    
     @FXML
     public void switchToPrimary() throws IOException {  
         App.setRoot("ui/primary");
     }
-        
+     
+    @FXML
+    public void saveOrUpdate() {
+        Task task = listView.getSelectionModel().selectedItemProperty().getValue();
+        task.setId(Integer.parseInt(txtID.getText()));
+        task.setTitle(txtTitle.getText());
+        task.setCodeType(txtCode.getText());
+        //task.setDueDate(dueDate);
+        //task.setComplete(true);
+        if (task.getId()< 0) {
+            task=taskDAO.save(task);
+        }
+    }
+    
     public void initialize(URL url, ResourceBundle rb) {
+        taskDAO = TaskDAO.getInstance();
+        
         Task task1 = new Task("Design pack regulations", "css");
         Task task2 = new Task("Test inertial tank sys", "cet");
         
@@ -85,12 +132,12 @@ public class SecondaryController implements Initializable {
             @Override
             public void changed(ObservableValue<? extends Task> observable, Task oldValue, Task newValue) {
                 int taskId = listView.getSelectionModel().selectedIndexProperty().getValue();
-                lblId.setText(Integer.toString(taskId));
+                txtID.setText(Integer.toString(taskId));
                 //System.out.println("ListView selection changed from oldValue = "
                 //    + oldValue.getTitle() + " to new Value = " + newValue.getTitle());
                 System.out.println("ListView selection changed");
                 txtTitle.setText(newValue.getTitle());
-                txtCode.setText(newValue.getCodetype());
+                txtCode.setText(newValue.getCodeType());
             }
         });
         System.out.println("Secondary Controller loaded");

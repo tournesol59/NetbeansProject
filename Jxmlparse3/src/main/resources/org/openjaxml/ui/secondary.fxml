@@ -23,6 +23,7 @@
           <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
           <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
           <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
         </rowConstraints>
          <children>
             <Label fx:id="lblTitle" text="Title" GridPane.rowIndex="1" />
@@ -31,10 +32,11 @@
             <TextField fx:id="txtTitle" text="title" GridPane.columnIndex="1" GridPane.rowIndex="1" />
             <TextField fx:id="txtCode" text="codetype" GridPane.columnIndex="1" GridPane.rowIndex="2" />
             <Label fx:id="lblCheckStatus" text="status" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-            <Label fx:id="lblId" text="ID" GridPane.columnIndex="1" />
+            <Button fx:id="saveButton" mnemonicParsing="false" onAction="#saveOrUpdate" text="Save" GridPane.rowIndex="4" />
+              <Button fx:id="secondaryButton" onAction="#switchToPrimary" text="Switch to Primary View" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+            <TextField fx:id="txtID" text="txtID" GridPane.columnIndex="1" />
          </children>
       </GridPane>
-        <Button fx:id="secondaryButton" onAction="#switchToPrimary" text="Switch to Primary View" />
     </children>
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />

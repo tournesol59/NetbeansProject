@@ -15,17 +15,36 @@ import java.io.IOException;
 /**
  * JavaFX App
  */
+import org.openjaxml.config.ProjectConfig;
+import org.openjaxml.ui.SecondaryController;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
 public class App extends Application {
 
     public UserModelXML usrmodXml = null;
     public TaskModelXML taskmodXml = null;
 
-    public PrimaryController controller;
+    public PrimaryController primaryController;
+    
+    public SecondaryController secondaryController;
+    
     private static Scene scene;
 	
     @Override
     public void start(Stage stage) throws IOException {
+        //ApplicationContext ctx = new ClassPathXmlApplicationContext("conf/appContext.xml");
+///        ApplicationContext ctx = new ClassPathXmlApplicationContext(
+///            new String[] {"taskdatasource.xml"}, TaskDataSource.class);
+///        TaskDataSource taskDataSource = (TaskDataSource) ctx.getBean("taskdatasource");
+
+        var context = new AnnotationConfigApplicationContext(ProjectConfig.class);
+        TaskDataSource taskDataSource = (TaskDataSource) context.getBean(TaskDataSource.class);
         scene = new Scene(loadFXML("ui/secondary"), 640, 480);
+        secondaryController = SecondaryController.newInstance();
+//        secondaryController.setTaskDataSource(taskDataSource);
+        
         stage.setScene(scene);
         stage.show();
     }

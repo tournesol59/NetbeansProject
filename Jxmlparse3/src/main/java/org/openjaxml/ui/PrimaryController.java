@@ -68,7 +68,7 @@ public class PrimaryController implements Initializable {
         
     private User selectUser;
     
-    public static PrimaryController newIntance() {
+    public static PrimaryController newInstance() {
         FXMLLoader loader = new FXMLLoader(PrimaryController.class.getResource("primary.fxml"));
                 System.out.println("severe: primary fxml not loaded");
         
